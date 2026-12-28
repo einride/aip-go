@@ -278,6 +278,7 @@ func (p *Parser) ParseRestriction() (_ *expr.Expr, err error) {
 //	comparable
 //	  : member
 //	  | function
+//	  | duration
 //	  | number (custom)
 //	  ;
 func (p *Parser) ParseComparable() (_ *expr.Expr, err error) {
@@ -289,6 +290,9 @@ func (p *Parser) ParseComparable() (_ *expr.Expr, err error) {
 	}()
 	if function, ok := p.TryParseFunction(); ok {
 		return function, nil
+	}
+	if duration, ok := p.tryParseDuration(); ok {
+		return duration, nil
 	}
 	if number, ok := p.TryParseNumber(); ok {
 		return number, nil
@@ -463,6 +467,33 @@ func (p *Parser) ParseComposite() (_ *expr.Expr, err error) {
 		return nil, err
 	}
 	return expression, nil
+}
+
+// tryParseDuration recognizes AIP-160 seconds literals and lowers them to
+// duration("..."). Keep the original digits to avoid rounding fractional seconds.
+func (p *Parser) tryParseDuration() (*expr.Expr, bool) {
+	lookahead := p.lexer
+	start := lookahead.Position()
+	token, err := lookahead.Lex()
+	if err == nil && token.Type == TokenTypeMinus {
+		token, err = lookahead.Lex()
+	}
+	if err != nil || token.Type != TokenTypeNumber {
+		return nil, false
+	}
+	token, err = lookahead.Lex()
+	if err == nil && token.Type == TokenTypeDot {
+		if fraction, err := lookahead.Lex(); err != nil || fraction.Type != TokenTypeNumber {
+			return nil, false
+		}
+		token, err = lookahead.Lex()
+	}
+	if err != nil || token.Type != TokenTypeText || token.Value != "s" {
+		return nil, false
+	}
+	p.lexer = lookahead
+	value := parsedString(p.nextID(start), p.filter[start.Offset:p.lexer.Position().Offset])
+	return parsedFunction(p.nextID(start), FunctionDuration, value), true
 }
 
 // ParseNumber parses a number.
