@@ -175,7 +175,7 @@ func (l *Lexer) errorf(format string, args ...interface{}) error {
 
 func isText(r rune) bool {
 	switch r {
-	case utf8.RuneError, '(', ')', '-', '.', '=', ':', '<', '>', '!', ',':
+	case utf8.RuneError, '(', ')', '.', '=', ':', '<', '>', '!', ',':
 		return false
 	}
 	return !unicode.IsSpace(r)

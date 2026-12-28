@@ -85,6 +85,18 @@ func TestParser(t *testing.T) {
 			expected: Equals(Text("package"), Member(Text("com"), "google")),
 		},
 
+		{
+			filter: "attributes.ce-service=user OR attributes.ce-service=accessright",
+			expected: Or(
+				Equals(Member(Text("attributes"), "ce-service"), Text("user")),
+				Equals(Member(Text("attributes"), "ce-service"), Text("accessright")),
+			),
+		},
+		{
+			filter:   "-ce-service",
+			expected: Not(Text("ce-service")),
+		},
+
 		// Simple string unescaping tests.
 		{
 			filter:   `msg != 'hello'`,
