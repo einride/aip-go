@@ -302,6 +302,14 @@ func TestChecker(t *testing.T) {
 		},
 
 		{
+			filter: "ttl = 7s AND ttl > 1.2s",
+			declarations: []DeclarationOption{
+				DeclareStandardFunctions(),
+				DeclareIdent("ttl", TypeDuration),
+			},
+		},
+
+		{
 			filter: `ttl > duration("30s")`,
 			declarations: []DeclarationOption{
 				DeclareStandardFunctions(),

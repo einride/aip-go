@@ -222,6 +222,26 @@ func TestParser(t *testing.T) {
 		},
 
 		{
+			filter:   "ttl = 7s",
+			expected: Equals(Text("ttl"), Duration(7*time.Second)),
+		},
+
+		{
+			filter:   "ttl > 1.2s",
+			expected: GreaterThan(Text("ttl"), Duration(1200*time.Millisecond)),
+		},
+
+		{
+			filter:   "ttl = -0.5s",
+			expected: Equals(Text("ttl"), Function(FunctionDuration, String("-0.5s"))),
+		},
+
+		{
+			filter:        "ttl = 7seconds",
+			errorContains: "unexpected trailing token",
+		},
+
+		{
 			filter:   `duration("32s")`,
 			expected: Duration(32 * time.Second),
 		},
