@@ -13,6 +13,9 @@ func Sscan(name, pattern string, variables ...*string) (err error) {
 			err = fmt.Errorf("parse resource name '%s' with pattern '%s': %w", name, pattern, err)
 		}
 	}()
+	if err := validateNamePrefix(name); err != nil {
+		return err
+	}
 	var nameScanner, patternScanner Scanner
 	nameScanner.Init(name)
 	patternScanner.Init(pattern)

@@ -33,6 +33,22 @@ func TestScan(t *testing.T) {
 		assert.Equal(t, "foo", publisher)
 	})
 
+	t.Run("single leading slash", func(t *testing.T) {
+		t.Parallel()
+		publisher := "unchanged"
+		err := Sscan("/publishers/foo", "publishers/{publisher}", &publisher)
+		assert.ErrorContains(t, err, "leading slash")
+		assert.Equal(t, "unchanged", publisher)
+	})
+
+	t.Run("full name", func(t *testing.T) {
+		t.Parallel()
+		var publisher string
+		err := Sscan("//library.googleapis.com/publishers/foo", "publishers/{publisher}", &publisher)
+		assert.NilError(t, err)
+		assert.Equal(t, "foo", publisher)
+	})
+
 	t.Run("two variables", func(t *testing.T) {
 		t.Parallel()
 		var publisher, book string

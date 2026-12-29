@@ -2,6 +2,7 @@ package resourcename
 
 import (
 	"fmt"
+	"strings"
 	"unicode"
 )
 
@@ -10,6 +11,9 @@ import (
 func Validate(name string) error {
 	if name == "" {
 		return fmt.Errorf("empty")
+	}
+	if err := validateNamePrefix(name); err != nil {
+		return err
 	}
 	var sc Scanner
 	sc.Init(name)
@@ -30,6 +34,14 @@ func Validate(name string) error {
 	}
 	if sc.Full() && !isDomainName(sc.ServiceName()) {
 		return fmt.Errorf("service '%s': not a valid DNS name", sc.Segment())
+	}
+	return nil
+}
+
+// Scanner also handles path fragments, so check the prefix before it skips the slash.
+func validateNamePrefix(name string) error {
+	if strings.HasPrefix(name, "/") && !strings.HasPrefix(name, "//") {
+		return fmt.Errorf("relative resource name must not have a leading slash")
 	}
 	return nil
 }

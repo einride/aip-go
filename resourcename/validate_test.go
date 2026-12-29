@@ -38,6 +38,12 @@ func TestValidate(t *testing.T) {
 		},
 
 		{
+			name:          "single leading slash",
+			input:         "/foo/bar",
+			errorContains: "leading slash",
+		},
+
+		{
 			name:          "variable",
 			input:         "foo/bar/{baz}",
 			errorContains: "must not contain variables",
